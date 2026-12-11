@@ -1,51 +1,111 @@
 package com.devconnect.DevConnect.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+
+import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
+@Table(name = "developers")
+
 public class Developer {
-    private Long id;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "developer_id")
+    private Long developerId;
+
+    @Column(name = "name",
+            nullable = false)
     private String name;
+
+    @Column(name = "email",
+            nullable = false,
+            unique = true)
     private String email;
+
+    @Column(name = "phone_number",
+            nullable = false,
+            unique = true)
     private String phoneNumber;
+
+    @Column(name = "bio",
+            nullable = false)
     private String bio;
+
     private String city;
-    private List<String> skills;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "developer_skills",
+            joinColumns = @JoinColumn(name = "developer_id"),
+            inverseJoinColumns = @JoinColumn(name = "skill_id")
+     )
+    private List<Skill> skills = new ArrayList<>();
+
+    @Column(name = "linkedin_url",
+            unique = true)
     private String linkedInURL;
+
+    @Column(name = "github_url",
+            unique = true)
     private String githubInURL;
     private Double yearsOfExperience;
+
+    @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
-    public Developer() {
-        createdAt = LocalDateTime.now();
+    @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL)
+    @JsonIgnore
+    private List<Project> ownedProjects = new ArrayList<>();
+
+    @OneToMany(mappedBy = "developer", cascade = CascadeType.ALL)
+    private List<ProjectMember> enrolledProjects = new ArrayList<>();
+
+    @PrePersist
+    protected void onCreate() {
+        this.createdAt = LocalDateTime.now().truncatedTo(ChronoUnit.MICROS);
+        this.updatedAt = LocalDateTime.now().truncatedTo(ChronoUnit.MICROS);
     }
 
-    public Developer(Long id, String name, String email) {
-        this.id = id;
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = LocalDateTime.now().truncatedTo(ChronoUnit.MICROS);
+    }
+
+    public Developer() {
+    }
+
+    public Developer(Long developerId, String name, String email) {
+        this.developerId = developerId;
         this.name = name;
         this.email = email;
         this.skills = new ArrayList<>();
-        createdAt = LocalDateTime.now();
+        createdAt = LocalDateTime.now().truncatedTo(ChronoUnit.MICROS);
     }
 
-    public Developer(Long id, String name, String email, String phoneNumber) {
-        this.id = id;
+    public Developer(Long developerId, String name, String email, String phoneNumber) {
+        this.developerId = developerId;
         this.name = name;
         this.email = email;
         this.skills = new ArrayList<>();
         this.phoneNumber = phoneNumber;
-        createdAt = LocalDateTime.now();
+        createdAt = LocalDateTime.now().truncatedTo(ChronoUnit.MICROS);
     }
 
-    // ─── Getters and Setters ─────────────────────────────────────
-    public Long getId() {
-        return id;
+    public Long getDeveloperId() {
+        return developerId;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public void setDeveloperId(Long developerId) {
+        this.developerId = developerId;
     }
 
     public String getName() {
@@ -72,33 +132,12 @@ public class Developer {
         this.bio = bio;
     }
 
-    public List<String> getSkills() {
+    public List<Skill> getSkills() {
         return skills;
     }
 
-    // Is this method safe?
-    public void setSkills(List<String> skills) {
-        if (this.skills == null) {
-            this.skills = new ArrayList<>();
-        }
-
-        this.skills.addAll(skills);
-
-    }
-
-    public void addSkill(String skill) {
-        if (skills == null) {
-            skills = new ArrayList<>();
-        }
-        this.skills.add(skill);
-    }
-
-    public void addSkills(List<String> skills) {
-        if (skills == null) {
-            this.skills = skills;
-        } else {
-            this.skills.addAll(skills);
-        }
+    public void setSkills(List<Skill> skills) {
+        this.skills = new ArrayList<>(skills);
     }
 
     public String getLinkedInURL() {
@@ -143,5 +182,29 @@ public class Developer {
 
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public List<Project> getOwnedProjects() {
+        return ownedProjects;
+    }
+
+    public void setOwnedProjects(List<Project> ownedProjects) {
+        this.ownedProjects = ownedProjects;
+    }
+
+    public List<ProjectMember> getEnrolledProjects() {
+        return enrolledProjects;
+    }
+
+    public void setEnrolledProjects(List<ProjectMember> enrolledProjects) {
+        this.enrolledProjects = enrolledProjects;
     }
 }

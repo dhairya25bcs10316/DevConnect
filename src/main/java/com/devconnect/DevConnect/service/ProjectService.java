@@ -1,19 +1,15 @@
 package com.devconnect.DevConnect.service;
 
-import com.devconnect.DevConnect.model.Project;
-
+import com.devconnect.DevConnect.dto.project.*;
 import java.util.List;
 
 public interface ProjectService {
-    List<Project> getAllProjects();
-
-    List<Project> getAllProjectsForDeveloper(Long developerId);
-
-    Project createProject(Project project);
-
-    Project replaceProject(Long id, Project project);
-
-    Project updateProject(Long id, Project changes);
-
+    List<ProjectResponseDTO> getAllProjects();
+    ProjectResponseDTO getProjectById(Long id);
+    List<ProjectResponseDTO> getAllProjectsForDeveloper(Long developerId);
+    List<ProjectResponseDTO> getProjectsBySkill(String skill);
+    ProjectResponseDTO createProject(CreateProjectRequestDTO request);
+    ProjectResponseDTO replaceProject(Long id, CreateProjectRequestDTO request);
+    ProjectResponseDTO updateProject(Long id, PatchProjectRequestDTO request);
     void deleteProject(Long id);
 }
